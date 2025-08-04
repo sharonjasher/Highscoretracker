@@ -1,0 +1,48 @@
+import streamlit as st
+import os
+
+# --- Constants ---
+SCORE_FILE = "high_scores.txt"
+
+# --- Function Definitions ---
+def save_score(player, score):
+    with open(SCORE_FILE, "a", encoding="utf-8") as f:
+        f.write(f"{player},{score}\n")
+
+def load_scores():
+    scores = []
+    if os.path.exists(SCORE_FILE):
+        with open(SCORE_FILE, "r", encoding="utf-8") as f:
+            for line in f:
+                if ',' in line:
+                    name, score = line.strip().split(",", 1)
+                    try:
+                        scores.append((name, int(score)))
+                    except ValueError:
+                        continue
+    return sorted(scores, key=lambda x: x[1], reverse=True)
+
+# --- Streamlit UI ---
+st.set_page_config(page_title="High Score Tracker", page_icon="🏆")
+st.title("🏆 Game High Score Tracker")
+st.write("Save and load high scores from your game!")
+
+# --- Input for new score ---
+player_name = st.text_input("Enter player name")
+player_score = st.number_input("Enter score", min_value=0, step=1)
+
+if st.button("Save Score"):
+    if player_name.strip():
+        save_score(player_name.strip(), player_score)
+        st.success("✅ Score saved!")
+    else:
+        st.warning("⚠️ Please enter a player name.")
+
+# --- Display leaderboard ---
+st.subheader("📋 High Score List")
+scores = load_scores()
+if scores:
+    for i, (name, score) in enumerate(scores, start=1):
+        st.write(f"{i}. **{name}** – {score}")
+else:
+    st.info("No high scores saved yet.")
